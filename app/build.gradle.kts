@@ -26,10 +26,13 @@ android {
 
     defaultConfig {
         applicationId = "com.aistudio.aivideocreator.vdxqtr"
-        minSdk = 24
+        minSdk = 23
         targetSdk = 36
-        versionCode = 101102
-        versionName = "10.11.2"
+        versionCode = 101103
+        versionName = "10.11.3"
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+        }
         buildConfigField(
             "String",
             "VEO_BACKEND_URL",
