@@ -1,1 +1,51 @@
+### Android Studio / IntelliJ ###
+.idea/
+*.iml
+.project
+.classpath
+.settings/
 
+### Gradle ###
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+### Local Android SDK configuration ###
+local.properties
+
+### Signing keys and credentials ###
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+keystore.properties
+secrets.properties
+*.env
+*.env.*
+!.env.example
+
+### Firebase configuration ###
+google-services.json
+GoogleService-Info.plist
+
+### Generated packages and reports ###
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+captures/
+lint/intermediates/
+lint/generated/
+lint/outputs/
+lint/tmp/
+reports/
+
+### OS/editor temporary files ###
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
