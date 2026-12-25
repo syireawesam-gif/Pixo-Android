@@ -1,0 +1,68 @@
+name: Build Pixo GI Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release-apk:
+    name: Build unsigned release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle*
+            **/gradle-wrapper.properties
+            gradle/libs.versions.toml
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0"
+
+      - name: Set up Gradle CLI fallback
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -x ./gradlew && -f gradle/wrapper/gradle-wrapper.jar ]]; then
+            gradle_command=./gradlew
+          else
+            gradle_command=gradle
+          fi
+          "$gradle_command" --no-daemon clean assembleRelease
+
+      - name: Prepare release APK package
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_path="app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [[ ! -s "$apk_path" ]]; then
+            echo "::error::Release APK was not created at $apk_path"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk_path" dist/Pixo_GI-10.11.3-release.apk
+          (cd dist && sha256sum Pixo_GI-10.11.3-release.apk > SHA256SUMS.txt)
+
+      - name: Upload release APK for signing
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pixo-gi-release-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
