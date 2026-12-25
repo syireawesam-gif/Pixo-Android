@@ -56,6 +56,7 @@ import androidx.work.workDataOf
 import com.aistudio.aivideocreator.vdxqtr.R
 import com.aistudio.aivideocreator.vdxqtr.data.ai.AiProvider
 import com.aistudio.aivideocreator.vdxqtr.data.ai.AiRepository
+import com.aistudio.aivideocreator.vdxqtr.data.NetworkStatus
 import com.aistudio.aivideocreator.vdxqtr.data.repository.PixoProject
 import com.aistudio.aivideocreator.vdxqtr.data.repository.PixoProjectRepository
 import com.aistudio.aivideocreator.vdxqtr.data.video.VideoEditorRepository
@@ -198,6 +199,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             mutableVideoGenerationState.value = VideoGenerationUiState(error = "اكتب وصف الفيديو المطلوب.")
             return
         }
+        if (!NetworkStatus.isConnected(getApplication())) {
+            mutableVideoGenerationState.value = VideoGenerationUiState(
+                error = "توليد الفيديو بالذكاء الاصطناعي يحتاج اتصالاً بالإنترنت.",
+            )
+            return
+        }
         if (prompt.length > MAX_VEO_PROMPT_LENGTH) {
             mutableVideoGenerationState.value = VideoGenerationUiState(
                 error = "يجب ألا يتجاوز وصف الفيديو 2000 حرفاً.",
@@ -284,6 +291,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun generate(prompt: String, aspectRatio: String, tier: String, category: String) {
         if (prompt.isBlank()) {
             mutableAiError.value = "أدخل وصفاً للمشروع قبل تشغيل الذكاء الاصطناعي."
+            return
+        }
+        if (!NetworkStatus.isConnected(getApplication())) {
+            mutableAiError.value = "ميزات الذكاء الاصطناعي تحتاج اتصالاً بالإنترنت."
             return
         }
         viewModelScope.launch {

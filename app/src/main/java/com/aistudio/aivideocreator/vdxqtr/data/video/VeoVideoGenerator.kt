@@ -2,6 +2,7 @@ package com.aistudio.aivideocreator.vdxqtr.data.video
 
 import android.content.Context
 import com.aistudio.aivideocreator.vdxqtr.BuildConfig
+import com.aistudio.aivideocreator.vdxqtr.data.NetworkStatus
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -45,6 +46,9 @@ class VeoVideoGenerator(private val context: Context) {
         existingOperationName: String? = null,
         onOperationCreated: (String) -> Unit = {},
     ): File {
+        if (!NetworkStatus.isConnected(context)) {
+            throw IllegalStateException("توليد الفيديو بالذكاء الاصطناعي يحتاج اتصالاً بالإنترنت.")
+        }
         require(prompt.isNotBlank()) { "اكتب وصف الفيديو المطلوب." }
         require(prompt.length <= MAX_PROMPT_LENGTH) { "يجب ألا يتجاوز وصف الفيديو 2000 حرف." }
         require(aspectRatio in setOf("16:9", "9:16")) { "نسبة أبعاد الفيديو غير مدعومة." }

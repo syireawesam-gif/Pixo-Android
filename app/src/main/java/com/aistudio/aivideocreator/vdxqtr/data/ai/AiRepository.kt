@@ -1,6 +1,7 @@
 package com.aistudio.aivideocreator.vdxqtr.data.ai
 
 import android.content.Context
+import com.aistudio.aivideocreator.vdxqtr.data.NetworkStatus
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import java.io.BufferedReader
@@ -23,8 +24,9 @@ data class AiResult(
 )
 
 class AiRepository(context: Context) {
+    private val appContext = context.applicationContext
     private val preferences = EncryptedSharedPreferences.create(
-        context,
+        context.applicationContext,
         "pixo_ai",
         MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -63,6 +65,9 @@ class AiRepository(context: Context) {
         tier: String = "Fast",
     ): AiResult =
         withContext(Dispatchers.IO) {
+            if (!NetworkStatus.isConnected(appContext)) {
+                throw IllegalStateException("ميزات الذكاء الاصطناعي تحتاج اتصالاً بالإنترنت.")
+            }
             if (prompt.isBlank()) throw IllegalArgumentException("أدخل وصفاً للإبداع.")
             if (provider != AiProvider.CUSTOM && apiKey.isBlank()) {
                 throw IllegalArgumentException("أدخل مفتاح API للمزود المحدد.")
