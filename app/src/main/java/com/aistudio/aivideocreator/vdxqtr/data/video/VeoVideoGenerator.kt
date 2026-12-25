@@ -63,7 +63,7 @@ class VeoVideoGenerator(private val context: Context) {
             BuildConfig.FIREBASE_APP_ID.isNotBlank() &&
                 BuildConfig.FIREBASE_API_KEY.isNotBlank() &&
                 BuildConfig.FIREBASE_PROJECT_ID.isNotBlank(),
-        ) { "إعداد Firebase App Check غير مكتمل لهذا الإصدار." }
+        ) { "ميزة Veo تحتاج إعداد Firebase App Check في إعدادات الإصدار." }
 
         val resumeOperationName = existingOperationName?.takeIf { isValidOperationName(it) }
         val operationName = resumeOperationName ?: withContext(Dispatchers.IO) {

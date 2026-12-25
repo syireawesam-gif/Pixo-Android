@@ -21,7 +21,12 @@ Gemini API key to the Generative Language API and configure provider quotas and
 billing alerts.
 
 ```sh
-gcloud config set project YOUR_GCP_PROJECT_ID
+export GCP_PROJECT_ID="replace-with-your-gcp-project-id"
+export GCP_REGION="replace-with-your-region"
+export FIREBASE_PROJECT_NUMBER="replace-with-your-firebase-project-number"
+export FIREBASE_APP_ID="replace-with-your-firebase-app-id"
+
+gcloud config set project "$GCP_PROJECT_ID"
 gcloud secrets create pixo-gemini-api-key
 read -rs -p 'Gemini API key: ' GEMINI_API_KEY
 printf '\n'
@@ -30,15 +35,15 @@ printf '%s' "$GEMINI_API_KEY" | gcloud secrets versions add pixo-gemini-api-key 
 unset GEMINI_API_KEY
 gcloud iam service-accounts create pixo-veo-runtime
 gcloud secrets add-iam-policy-binding pixo-gemini-api-key \
-  --member="serviceAccount:pixo-veo-runtime@YOUR_GCP_PROJECT_ID.iam.gserviceaccount.com" \
+  --member="serviceAccount:pixo-veo-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
   --role=roles/secretmanager.secretAccessor
 gcloud run deploy pixo-veo \
   --source backend/veo \
-  --region YOUR_REGION \
+  --region "$GCP_REGION" \
   --allow-unauthenticated \
-  --service-account=pixo-veo-runtime@YOUR_GCP_PROJECT_ID.iam.gserviceaccount.com \
+  --service-account="pixo-veo-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
   --set-secrets GEMINI_API_KEY=pixo-gemini-api-key:latest \
-  --set-env-vars FIREBASE_PROJECT_NUMBER=YOUR_FIREBASE_PROJECT_NUMBER,FIREBASE_APP_ID=YOUR_FIREBASE_APP_ID \
+  --set-env-vars "FIREBASE_PROJECT_NUMBER=${FIREBASE_PROJECT_NUMBER},FIREBASE_APP_ID=${FIREBASE_APP_ID}" \
   --min 0 \
   --max 3 \
   --timeout 3600
@@ -56,10 +61,10 @@ Set these Gradle properties in an untracked `~/.gradle/gradle.properties` file,
 or pass them as `-P` arguments in a controlled release build:
 
 ```properties
-pixoVeoBackendUrl=https://YOUR_CLOUD_RUN_SERVICE_URL
-pixoFirebaseAppId=1:PROJECT_NUMBER:android:APP_HASH
-pixoFirebaseApiKey=YOUR_FIREBASE_WEB_API_KEY
-pixoFirebaseProjectId=YOUR_FIREBASE_PROJECT_ID
+pixoVeoBackendUrl=https://your-service.run.app
+pixoFirebaseAppId=1:project-number:android:app-hash
+pixoFirebaseApiKey=your-firebase-web-api-key
+pixoFirebaseProjectId=your-firebase-project-id
 ```
 
 Do not put the Gemini API key in Gradle properties, the APK, or GitHub Actions
