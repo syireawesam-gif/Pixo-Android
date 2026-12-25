@@ -56,7 +56,30 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$apk_path" dist/Pixo_GI-10.11.3-release.apk
+          test_password=$(openssl rand -base64 32 | tr -d '\n')
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/pixo-test.jks" \
+            -storepass "$test_password" \
+            -keypass "$test_password" \
+            -alias pixo-test \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 365 \
+            -dname 'CN=Pixo Test, OU=Mobile, O=Pixo, C=US'
+          android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apksigner="$android_sdk/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$apksigner" ]]; then
+            echo "::error::apksigner was not found."
+            exit 1
+          fi
+          "$apksigner" sign \
+            --ks "$RUNNER_TEMP/pixo-test.jks" \
+            --ks-key-alias pixo-test \
+            --ks-pass pass:"$test_password" \
+            --key-pass pass:"$test_password" \
+            --out dist/Pixo_GI-10.11.3-release.apk \
+            "$apk_path"
+          "$apksigner" verify --verbose --print-certs dist/Pixo_GI-10.11.3-release.apk
           (cd dist && sha256sum Pixo_GI-10.11.3-release.apk > SHA256SUMS.txt)
 
       - name: Upload release APK for signing
